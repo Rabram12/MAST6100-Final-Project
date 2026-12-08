@@ -42,8 +42,7 @@ if (length(missing_packages) > 0) {
     ),
     error = function(e) {
       stop(
-        "Package installation failed. Check your internet connection and ",
-        "try running the script again. Original message: ",
+        "Package installation failed. Check your internet.",
         conditionMessage(e),
         call. = FALSE
       )
@@ -59,12 +58,12 @@ if (length(still_missing) > 0) {
   stop(
     "These packages could not be installed: ",
     paste(still_missing, collapse = ", "),
-    ". Check your R version and internet connection.",
+    ". Check R version and internet.",
     call. = FALSE
   )
 }
 
-# Load the packages after installation/checking.
+# Load packages
 library(glmnet)
 library(e1071)
 library(ranger)
@@ -133,8 +132,8 @@ stopifnot(all(unlist(test_raw[rank_columns]) %in% 1:13))
 stopifnot(all(train_raw$CLASS %in% 0:9))
 stopifnot(all(test_raw$CLASS %in% 0:9))
 
-# A physical card is uniquely determined by its suit and rank. This check
-# confirms that no hand contains the same physical card more than once.
+# A physical card is uniquely determined by its suit and rank. This check confirms that no hand contains the same physical card more than once.
+
 count_duplicate_cards <- function(dat) {
   suit_mat <- as.matrix(dat[suit_columns])
   rank_mat <- as.matrix(dat[rank_columns])
@@ -218,12 +217,10 @@ ggsave("results/four_class_distribution.png", p_grouped,
 # Feature Engineering 
 
 
-# Card order in a row is arbitrary. Rank order should not change a poker hand, and neither should the names of the suits. The transformation below creates
-# an order-invariant representation from the ten predictors:
+# Card order in a row is arbitrary. Rank order should not change a poker hand, and neither should the names of the suits. The transformation below creates an order-invariant representation from the ten predictors:
 # Rank_1 ... Rank_5: the five ranks sorted from lowest to highest
 # SuitCount_1 ... SuitCount_4: suit frequencies sorted from highest to lowest
-# These features are created without using CLASS. They retain the rank
-# multiset and suit-count information needed to define the four target groups.
+# These features are created without using CLASS. They retain the rank multiset and suit-count information needed to define the four target groups.
 
 make_features <- function(dat) {
   rank_mat <- as.matrix(dat[rank_columns])
@@ -642,29 +639,15 @@ p_importance <- ggplot(importance_table,
 ggsave("results/random_forest_variable_importance.png", p_importance,
        width = 7, height = 5, dpi = 300)
 
-# Save the training history for the MLP so the learning process can be reviewed.
-tryCatch({
-  history_df <- as.data.frame(final_nn_history)
-  write.csv(history_df, "results/neural_network_training_history.csv",
-            row.names = FALSE)
-  p_history <- ggplot(history_df, aes(x = seq_len(nrow(history_df)), y = loss)) +
-    geom_line(color = "#315A7D") +
-    labs(title = "Neural network training loss",
-         x = "Epoch", y = "Training loss") +
-    theme_minimal(base_size = 11)
-  ggsave("results/neural_network_training_loss.png", p_history,
-         width = 7, height = 4.5, dpi = 300)
-}, error = function(e) {
-  message("Training history plot was not created: ", e$message)
-})
-
 # Save the class counts for the random official test sample.
 test_sample_counts <- as.data.frame(table(y_test))
 names(test_sample_counts) <- c("Hand_group", "Count")
 test_sample_counts$Percentage <- 100 * test_sample_counts$Count / sum(test_sample_counts$Count)
 write.csv(test_sample_counts, "results/official_test_sample_distribution.csv",
           row.names = FALSE)
-# Edit as of 3/12
+
+
+# Edit as of 8/12/26
 
 
 
